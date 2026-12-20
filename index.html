@@ -86,6 +86,15 @@
     </div>
   </div>
 
+  <script>
+    window.__tabelBooted = false;
+    window.addEventListener('error', function (ev) {
+      if (window.__tabelBooted) return;
+      var el = document.getElementById('boot-status');
+      if (el) el.textContent = 'Ошибка запуска: ' + (ev && ev.message ? ev.message : 'неизвестная ошибка');
+    });
+  </script>
+
   <script id="app-source" type="text/plain">
 // ============================================================================
 // CONSTANTS & CONFIGURATION
@@ -4850,8 +4859,7 @@ function App() {
         var iconNames = Object.keys(icons);
         var iconValues = iconNames.map(function (k) { return icons[k]; });
         var argNames = ['React', 'useState', 'useEffect', 'useRef', 'useMemo', 'useCallback'].concat(iconNames);
-        var factory = new Function(argNames.join(','), compiled + '
-return App;');
+        var factory = new Function(argNames.join(','), compiled + '\nreturn App;');
         return factory.apply(
           null,
           [React, React.useState, React.useEffect, React.useRef, React.useMemo, React.useCallback].concat(iconValues)
@@ -4944,6 +4952,7 @@ return App;');
             return this.props.children;
           };
 
+          window.__tabelBooted = true;
           var root = window.ReactDOM.createRoot(document.getElementById('root'));
           root.render(React.createElement(ErrorBoundary, null, React.createElement(App)));
         } catch (err) {
